@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  preliminary-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: test ! -f broken.txt
+
+  pre-merge-tests:
+    if: startsWith(github.head_ref || github.ref_name, 'mergify/merge-queue/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+        run: echo "integration tests, token present $([ -n "$STAGING_TOKEN" ] && echo yes || echo no)"
